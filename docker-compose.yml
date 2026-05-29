@@ -14,7 +14,7 @@ services:
 
   # Container PostgreSQL (Dernière version majeure officielle)
   postgres-db:
-    image: postgres:latest
+    image: postgres:16
     container_name: postgres_extensions_cours
     ports:
       - "5432:5432"

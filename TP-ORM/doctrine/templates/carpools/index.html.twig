@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Covoiturages AST FlexDrive{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Trajets de Covoiturage</h1>
+    <p class="subtitle">Organisation des trajets domicile-travail éco-responsables des employés d'AST</p>
+</div>
+
+<div class="grid grid-2">
+    {% for item in tripsData %}
+        {% set trip = item.trip %}
+        {% set passengers = item.passengers %}
+        <div class="card">
+            <div class="card-header-flex">
+                <div>
+                    <span class="badge badge-success" style="margin-bottom: 8px;">Départ : {{ trip.departureSite }}</span>
+                    <h3 class="card-title" style="margin: 4px 0 0 0;">Conducteur : {{ trip.driver.firstName }} {{ trip.driver.lastName }}</h3>
+                </div>
+                <div style="text-align: right;">
+                    <span style="display: block; font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Places disponibles</span>
+                    <span class="text-large" style="color: var(--color-success); font-weight: 800;">{{ trip.availableSeats }}</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 16px;">
+                <h4 style="margin: 0 0 12px 0; font-size: 0.9rem; font-weight: 600; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.05em;">
+                    Passagers Inscrits (Simulé via Collection JSON)
+                </h4>
+                
+                <div class="bibliographies-list">
+                    {% for passenger in passengers %}
+                        <div class="copy-item" style="padding: 10px 14px; background-color: rgba(255, 255, 255, 0.01);">
+                            <span style="font-weight: 500; font-size: 0.9rem;">🧑‍💻 {{ passenger.firstName }} {{ passenger.lastName }}</span>
+                            <span class="badge" style="background-color: rgba(255, 255, 255, 0.03); color: var(--text-secondary); font-family: monospace; font-size: 0.7rem;">{{ passenger.badgeNumber }}</span>
+                        </div>
+                    {% else %}
+                        <p class="empty-message" style="margin: 0; font-size: 0.9rem;">Aucun passager inscrit pour le moment.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card grid-span-2" style="text-align: center; padding: 40px;">
+            <p class="empty-message">Aucun trajet de covoiturage actif.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

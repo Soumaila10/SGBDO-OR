@@ -1,0 +1,151 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails du véhicule {{ vehicle.brand }} {{ vehicle.model }}{% endblock %}
+
+{% block content %}
+<div class="back-navigation">
+    <a href="{{ path('vehicle_list') }}" class="btn-back">
+        ← Retour à la flotte
+    </a>
+</div>
+
+<div class="page-header">
+    <h1>{{ vehicle.brand }} {{ vehicle.model }}</h1>
+    <p class="subtitle">Détails et historique du véhicule de service</p>
+</div>
+
+<div class="grid grid-3">
+    <!-- Fiche Technique Card -->
+    <div class="card grid-span-2">
+        <h2 class="card-title">Fiche Technique</h2>
+        
+        <div style="margin-top: 20px;">
+            <div class="detail-group">
+                <span class="detail-label">Immatriculation</span>
+                <span class="detail-value" style="font-size: 1.25rem;"><code class="isbn-code">{{ vehicle.licensePlate }}</code></span>
+            </div>
+            
+            <div class="detail-group">
+                <span class="detail-label">Statut</span>
+                {% if vehicle.status.value == 'Disponible' %}
+                    <span class="badge badge-success" style="font-size: 0.9rem; padding: 4px 12px;">Disponible</span>
+                {% elseif vehicle.status.value == 'En charge' %}
+                    <span class="badge badge-info" style="font-size: 0.9rem; padding: 4px 12px;">En charge</span>
+                {% else %}
+                    <span class="badge badge-danger" style="font-size: 0.9rem; padding: 4px 12px;">En maintenance</span>
+                {% endif %}
+            </div>
+
+            {% if vehicle.type == 'electric' %}
+                <div class="detail-group">
+                    <span class="detail-label">Type de Motorisation</span>
+                    <span class="detail-value" style="color: #60a5fa; font-weight: 600;">⚡ 100% Électrique</span>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Capacité de Batterie</span>
+                    <span class="detail-value">{{ vehicle.batteryCapacityKwh }} kWh</span>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Niveau de Charge Actuel</span>
+                    <div style="display: flex; align-items: center; gap: 15px; margin-top: 5px;">
+                        <div style="flex: 1; max-width: 300px; background-color: var(--bg-tertiary); height: 12px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <div style="background-color: {% if vehicle.currentChargePercent < 30 %}var(--color-danger){% else %}var(--color-success){% endif %}; width: {{ vehicle.currentChargePercent }}%; height: 100%;"></div>
+                        </div>
+                        <span class="detail-value" style="font-size: 1.1rem; font-weight: 700;">{{ vehicle.currentChargePercent }}%</span>
+                    </div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Autonomie Réelle Estimée</span>
+                    <span class="detail-value" style="font-size: 1.15rem; font-weight: bold; color: var(--color-success);">{{ vehicle.autonomyKm }} km</span>
+                </div>
+            {% else %}
+                <div class="detail-group">
+                    <span class="detail-label">Type de Motorisation</span>
+                    <span class="detail-value" style="color: #fca5a5; font-weight: 600;">⛽ Thermique</span>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Type de Carburant</span>
+                    <span class="detail-value">{{ vehicle.fuelType }}</span>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Catégorie de Vignette Crit'Air</span>
+                    <span class="badge badge-warning" style="font-size: 0.95rem; font-weight: 700; padding: 4px 12px;">Crit'Air {{ vehicle.critAirCategory }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Résumés des réservations -->
+    <div class="card">
+        <h2 class="card-title">Résumé de l'activité</h2>
+        
+        <div style="margin-top: 20px;">
+            <div class="detail-group">
+                <span class="detail-label">Nombre de réservations</span>
+                <span class="text-large" style="color: var(--color-primary);">{{ bookings|length }}</span>
+            </div>
+            
+            <div class="detail-group">
+                <span class="detail-label">Dernière activité</span>
+                <span class="detail-value">
+                    {% if bookings|length > 0 %}
+                        {{ bookings[0].startDate|date('d/m/Y') }}
+                    {% else %}
+                        Aucune réservation
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Réservations Associées Table -->
+<div class="card card-table" style="margin-top: 40px;">
+    <div style="padding: 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <h2 class="card-title" style="margin: 0;">Historique des réservations professionnelles</h2>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Employé</th>
+                <th>Badge</th>
+                <th>Date de Début</th>
+                <th>Date de Fin</th>
+                <th>Statut de Réservation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+                {% set is_past = booking.endDate < date() %}
+                {% set is_active = booking.startDate <= date() and booking.endDate >= date() %}
+                <tr>
+                    <td>{{ booking.employee.firstName }} {{ booking.employee.lastName }}</td>
+                    <td><span class="badge badge-info" style="font-family: monospace;">{{ booking.employee.badgeNumber }}</span></td>
+                    <td>{{ booking.startDate|date('d/m/Y H:i') }}</td>
+                    <td>{{ booking.endDate|date('d/m/Y H:i') }}</td>
+                    <td>
+                        {% if is_past %}
+                            <span class="badge" style="background-color: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.1);">Terminée</span>
+                        {% elseif is_active %}
+                            <span class="badge badge-success">En cours</span>
+                        {% else %}
+                            <span class="badge badge-warning">Planifiée</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="empty-message" style="text-align: center; padding: 30px;">
+                        Aucune réservation enregistrée pour ce véhicule.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

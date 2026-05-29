@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Flotte de Véhicules{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Flotte de Véhicules</h1>
+    <p class="subtitle">Gestion de la flotte d'éco-mobilité AST FlexDrive</p>
+</div>
+
+<h2 style="margin-top: 40px; margin-bottom: 20px; font-weight: 600; color: #a5b4fc; display: flex; align-items: center; gap: 8px;">
+    <span>⚡</span> Véhicules Électriques
+</h2>
+<div class="grid grid-2" style="margin-bottom: 50px;">
+    {% for vehicle in electricVehicles %}
+        <div class="card">
+            <div class="card-header-flex">
+                <div>
+                    <h3 class="card-title">{{ vehicle.brand }} {{ vehicle.model }}</h3>
+                    <code class="isbn-code">{{ vehicle.licensePlate }}</code>
+                </div>
+                {% if vehicle.status.value == 'Disponible' %}
+                    <span class="badge badge-success">Disponible</span>
+                {% elseif vehicle.status.value == 'En charge' %}
+                    <span class="badge badge-info">En charge</span>
+                {% else %}
+                    <span class="badge badge-danger">En maintenance</span>
+                {% endif %}
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <div class="detail-group">
+                    <span class="detail-label">Batterie</span>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                        <div style="flex: 1; background-color: var(--bg-tertiary); height: 8px; border-radius: 4px; overflow: hidden;">
+                            <div style="background-color: {% if vehicle.currentChargePercent < 30 %}var(--color-danger){% else %}var(--color-success){% endif %}; width: {{ vehicle.currentChargePercent }}%; height: 100%;"></div>
+                        </div>
+                        <span class="detail-value" style="font-size: 0.9rem;">{{ vehicle.currentChargePercent }}% ({{ vehicle.batteryCapacityKwh }} kWh)</span>
+                    </div>
+                </div>
+                <div class="detail-group">
+                    <span class="detail-label">Autonomie estimée</span>
+                    <span class="detail-value">{{ vehicle.autonomyKm }} km</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                <a href="{{ path('vehicle_show', {'id': vehicle.id}) }}" class="btn btn-primary btn-sm">Détails &amp; Réservations</a>
+            </div>
+        </div>
+    {% else %}
+        <p class="empty-message">Aucun véhicule électrique enregistré.</p>
+    {% endfor %}
+</div>
+
+<h2 style="margin-top: 40px; margin-bottom: 20px; font-weight: 600; color: #a5b4fc; display: flex; align-items: center; gap: 8px;">
+    <span>🚗</span> Véhicules Thermiques
+</h2>
+<div class="grid grid-2">
+    {% for vehicle in thermalVehicles %}
+        <div class="card">
+            <div class="card-header-flex">
+                <div>
+                    <h3 class="card-title">{{ vehicle.brand }} {{ vehicle.model }}</h3>
+                    <code class="isbn-code">{{ vehicle.licensePlate }}</code>
+                </div>
+                {% if vehicle.status.value == 'Disponible' %}
+                    <span class="badge badge-success">Disponible</span>
+                {% elseif vehicle.status.value == 'En charge' %}
+                    <span class="badge badge-info">En charge</span>
+                {% else %}
+                    <span class="badge badge-danger">En maintenance</span>
+                {% endif %}
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <div class="detail-group">
+                    <span class="detail-label">Carburant</span>
+                    <span class="detail-value">{{ vehicle.fuelType }}</span>
+                </div>
+                <div class="detail-group">
+                    <span class="detail-label">Catégorie Crit'Air</span>
+                    <span class="badge badge-warning" style="font-size: 0.85rem; padding: 2px 8px;">Crit'Air {{ vehicle.critAirCategory }}</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                <a href="{{ path('vehicle_show', {'id': vehicle.id}) }}" class="btn btn-primary btn-sm">Détails &amp; Réservations</a>
+            </div>
+        </div>
+    {% else %}
+        <p class="empty-message">Aucun véhicule thermique enregistré.</p>
+    {% endfor %}
+</div>
+{% endblock %}

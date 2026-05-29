@@ -1,0 +1,163 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord AST FlexDrive{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Tableau de bord de Flotte</h1>
+    <p class="subtitle">Statistiques d'éco-mobilité et d'activité en temps réel d'AST FlexDrive</p>
+</div>
+
+<!-- Indicators Grid -->
+<div class="grid grid-3" style="margin-bottom: 30px;">
+    <!-- Active Bookings Indicator -->
+    <div class="card" style="border-left: 4px solid var(--color-success);">
+        <span class="detail-label">Réservations Actives</span>
+        <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 10px;">
+            <span class="text-large" style="font-size: 2.5rem; color: var(--color-success); font-weight: 800;">{{ activeBookingsCount }}</span>
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">véhicules en déplacement</span>
+        </div>
+    </div>
+    
+    <!-- Total Bookings Indicator -->
+    <div class="card" style="border-left: 4px solid var(--color-primary);">
+        <span class="detail-label">Total des Réservations</span>
+        <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 10px;">
+            <span class="text-large" style="font-size: 2.5rem; color: var(--color-primary); font-weight: 800;">{{ totalBookingsCount }}</span>
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">prêts enregistrés</span>
+        </div>
+    </div>
+
+    <!-- Fleet Health Status -->
+    <div class="card" style="border-left: 4px solid var(--color-info);">
+        <span class="detail-label">État de la flotte</span>
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px;">
+            {% for sc in statusCounts %}
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                    <span style="color: var(--text-secondary);">{{ sc.status.value }} :</span>
+                    <span style="font-weight: 600; color: var(--text-primary);">{{ sc.count }}</span>
+                </div>
+            {% else %}
+                <span class="empty-message">Aucun véhicule enregistré.</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Alert Section -->
+{% if lowChargeElectric|length > 0 %}
+    <div class="card" style="background-color: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--border-radius-md); padding: 20px; margin-bottom: 40px;">
+        <h3 style="margin: 0 0 10px 0; color: var(--color-danger); font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+            <span>⚠️</span> Alerte : Batterie faible (Recharge requise)
+        </h3>
+        <p style="margin: 0 0 15px 0; font-size: 0.9rem; color: var(--text-secondary);">
+            Les véhicules électriques suivants ont un niveau de charge inférieur à 30% et doivent être mis en charge.
+        </p>
+        <div class="bibliographies-list">
+            {% for ev in lowChargeElectric %}
+                <div class="copy-item" style="padding: 12px 18px; background-color: rgba(239, 68, 68, 0.03); border-color: rgba(239, 68, 68, 0.1);">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-weight: 600; color: var(--text-primary);">{{ ev.brand }} {{ ev.model }}</span>
+                        <code class="isbn-code" style="align-self: flex-start; margin-top: 4px; font-size: 0.75rem;">{{ ev.licensePlate }}</code>
+                    </div>
+                    <span class="badge badge-danger" style="font-size: 0.85rem; padding: 4px 10px;">{{ ev.currentChargePercent }}% de charge</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- Split Dashboard Grids -->
+<div class="grid grid-2">
+    <!-- Bookings by Month DQL Query Table -->
+    <div class="card">
+        <h2 class="card-title">Volume mensuel de réservations</h2>
+        <p class="card-desc">Calculé dynamiquement en DQL à l'aide de la fonction SQL3 <code>TO_CHAR()</code></p>
+        
+        <div class="table-container-small" style="max-height: 300px;">
+            <table class="table-compact">
+                <thead>
+                    <tr>
+                        <th>Mois</th>
+                        <th>Nombre de Réservations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in bookingsByMonth %}
+                        <tr>
+                            <td style="font-weight: 600; color: #a5b4fc;">{{ item.month }}</td>
+                            <td style="text-align: right; font-weight: 700; padding-right: 30px;">{{ item.count }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2" class="empty-message" style="text-align: center; padding: 20px;">Aucune donnée mensuelle.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Top Users -->
+    <div class="card">
+        <h2 class="card-title">Classement des utilisateurs actifs</h2>
+        <p class="card-desc">Employés ayant réservé le plus grand nombre de véhicules de service</p>
+        
+        <div class="table-container-small" style="max-height: 300px;">
+            <table class="table-compact">
+                <thead>
+                    <tr>
+                        <th>Nom de l'Employé</th>
+                        <th>Badge</th>
+                        <th>Réservations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in topEmployees %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ emp.firstName }} {{ emp.lastName }}</td>
+                            <td><span class="badge" style="background-color: rgba(255,255,255,0.03); color: var(--text-secondary); font-family: monospace;">{{ emp.badgeNumber }}</span></td>
+                            <td style="text-align: right; font-weight: bold; color: var(--color-primary); padding-right: 30px;">{{ emp.bookingCount }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="empty-message" style="text-align: center; padding: 20px;">Aucun utilisateur actif.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Fleet Characteristics -->
+    <div class="card grid-span-2">
+        <h2 class="card-title">Métriques moyennes de la flotte</h2>
+        <div class="grid grid-2" style="margin-top: 15px;">
+            <!-- Electric stats -->
+            <div style="background-color: rgba(255, 255, 255, 0.01); padding: 16px; border-radius: var(--border-radius-sm); border: 1px solid rgba(255, 255, 255, 0.03);">
+                <h3 style="margin: 0 0 12px 0; font-size: 0.95rem; font-weight: 600; color: #60a5fa;">🔋 Spécificités Électriques</h3>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary);">Capacité de batterie moyenne :</span>
+                        <span style="font-weight: 600; font-size: 0.9rem;">{{ electricStats.avgCapacity|number_format(1) }} kWh</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary);">Autonomie moyenne :</span>
+                        <span style="font-weight: 600; font-size: 0.9rem; color: var(--color-success);">{{ electricStats.avgAutonomy|number_format(0) }} km</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Thermal stats -->
+            <div style="background-color: rgba(255, 255, 255, 0.01); padding: 16px; border-radius: var(--border-radius-sm); border: 1px solid rgba(255, 255, 255, 0.03);">
+                <h3 style="margin: 0 0 12px 0; font-size: 0.95rem; font-weight: 600; color: #fca5a5;">⛽ Spécificités Thermiques</h3>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary);">Catégorie Crit'Air moyenne :</span>
+                        <span class="badge badge-warning" style="font-size: 0.75rem; padding: 2px 8px;">Crit'Air {{ thermalStats.avgCritAir|number_format(1) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

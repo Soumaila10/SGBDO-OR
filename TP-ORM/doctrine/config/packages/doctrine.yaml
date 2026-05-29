@@ -8,6 +8,12 @@ doctrine:
 
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true
+        mapping_types:
+            address_type: string
+            phone_type: string
+            _address_type: string
+            _phone_type: string
+            _int4: string
     orm:
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true
@@ -26,6 +32,9 @@ doctrine:
                 alias: App
         controller_resolver:
             auto_mapping: false
+        dql:
+            string_functions:
+                TO_CHAR: App\DQL\ToCharFunction
 
 when@test:
     doctrine:

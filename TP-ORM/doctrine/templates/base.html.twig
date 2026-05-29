@@ -2,22 +2,37 @@
 <html lang="fr">
 <head>
     {% block head %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/assets/css/style.css"/>
-    <title>TP ORM avec PostGreSQL - {% block title %}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>AST FlexDrive - {% block title %}{% endblock %}</title>
     {% endblock %}
 </head>
 <body>
 <div class="header">
-    <img class="logo" src="/assets/media/elephant.png">
-    <a href="/">Livres</a>&nbsp;|&nbsp;
-    <a href="/authors">Auteurs</a>&nbsp;|&nbsp;
-    <a href="/readers">Lecteurs</a>
+    <div class="brand">
+        <span class="app-title" style="font-size: 1.6rem; font-weight: 800; background: linear-gradient(to right, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">⚡ AST FlexDrive</span>
+    </div>
+    <div class="navigation">
+        <a href="/vehicles">Véhicules</a>
+        <a href="/bookings">Réservations</a>
+        <a href="/carpools">Covoiturages</a>
+        <a href="/stats" class="nav-special">Tableau de bord</a>
+    </div>
 </div>
-<div class="background"></div>
-<div id="content" class="content">{% block content %}{% endblock %}</div>
+
+<div class="container">
+    <div id="content" class="content">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
 <div id="footer">
     {% block footer %}
-    &copy; Copyright 2026 by <a href="http://domain.invalid/">you</a>.
+    <p>&copy; 2026 AST FlexDrive — Eco-mobilité et gestion de flotte. Réalisé avec Symfony 8+ &amp; Doctrine ORM.</p>
     {% endblock %}
 </div>
 </body>
